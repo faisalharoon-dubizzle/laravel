@@ -3,12 +3,19 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Contracts\PaymentGatewayInterface;
 
 class UserController extends Controller
 {
-   public function index()
+   protected $paymentGateway;
+
+   public function __construct(PaymentGatewayInterface $paymentGateway)
+   {
+    $this->paymentGateway = $paymentGateway;
+   }
+
+   public function checkout()
     {
-        // $users = User::select('id', 'name', 'email')->limit(10)->get();
-        // return view('users.index', compact('users'));
+        return $this->paymentGateway->charge(1500.00);
     }
 }
