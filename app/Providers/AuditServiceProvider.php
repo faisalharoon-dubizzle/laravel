@@ -12,7 +12,7 @@ class AuditServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton('audit.logger', function ($app) {
-            return new \App\Services\AuditLogger();
+            // return new \App\Services\AuditLogger();
         });
     }
 
@@ -22,5 +22,11 @@ class AuditServiceProvider extends ServiceProvider
     public function boot(): void
     {
         //
+    }
+
+    // Deferred Provider
+    public function provides(): array
+    {
+        return ['audit.logger'];
     }
 }
