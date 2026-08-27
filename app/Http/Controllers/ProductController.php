@@ -13,73 +13,98 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $activeProducts = Product::where('is_active', true)
+            ->orderBy('price', 'desc')
+            ->take(10)
+            ->get();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json([
+            'products' => $activeProducts,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    // Method Injection (Request + MetricsService)
     public function store(Request $request, MetricsService $metrics)
     {
-        // 1. Request Handling & Validation
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'slug' => 'required|string|unique:products,slug',
             'price' => 'required|numeric',
         ]);
 
-        // 2. Dependency execution
+        $product = Product::create($validated);
         $metrics->track('product_created');
 
-        // 3. JSON Response (API style)
         return response()->json([
             'message' => 'Product created successfully!',
-            'data' => $validated
+            'data' => $product
         ], 201);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Product $product)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Product $product)
-    {
-        //
     }
 
     /**
      * Update the specified resource in storage.
      */
-
-    // Method Spoofing Update Action
     public function update(Request $request, $id)
     {
+        $product = Product::findOrFail($id);
+        $product->update($request->all());
+
         return response()->json([
-            'message' => "Product {$id} updated via PUT request!",
-            'updated_data' => $request->all()
+            'message' => "Product {$id} updated successfully!",
+            'updated_data' => $product
         ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product)
+    public function destroy($id)
     {
-        //
+        $product = Product::findOrFail($id);
+        $product->delete(); // Soft delete perform karega
+
+        return response()->json([
+            'message' => 'Product soft-deleted successfully!'
+        ]);
+    }
+
+    /**
+     * Eloquent Fundamentals Demo Method
+     */
+    
+    public function runEloquentDemo()
+    {
+        // 1. Mass Assignment
+        $product = Product::create([
+            'name' => 'Mechanical Keyboard',
+            'slug' => 'mech-keyboard-' . time(),
+            'price' => 120.50,
+            'is_active' => true,
+        ]);
+
+        // 2. Querying using Local Scope & findOrFail
+        $activeProducts = Product::active()->where('price', '>', 50)->get();
+        $singleProduct = Product::findOrFail($product->id);
+
+        // 3. Chunking Example (Memory efficient for large datasets)
+        Product::active()->chunk(50, function ($products) {
+            foreach ($products as $item) {
+            }
+        });
+
+        // 4. Soft Delete Execution
+        $singleProduct->delete();
+
+        // 5. Fetching Soft Deleted Records & Restore
+        $trashedProduct = Product::onlyTrashed()->find($product->id);
+        $trashedProduct->restore(); // deleted_at null ho jayega
+
+        return response()->json([
+            'message' => 'Eloquent Demo executed successfully!',
+            'active_count' => $activeProducts->count(),
+            'restored_product' => $trashedProduct
+        ]);
     }
 }

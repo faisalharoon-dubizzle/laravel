@@ -54,3 +54,4 @@ Route::get('/users/{user}', function (\App\Models\User $user) {
 Route::resource('products', ProductController::class);
 
 // run this command to see all the routes: php artisan route:list
+Route::get('/eloquent-demo', [ProductController::class, 'runEloquentDemo']);
