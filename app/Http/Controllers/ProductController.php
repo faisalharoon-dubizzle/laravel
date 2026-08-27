@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use App\Services\MetricsService;
 
 class ProductController extends Controller
 {
@@ -26,9 +27,23 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    // Method Injection (Request + MetricsService)
+    public function store(Request $request, MetricsService $metrics)
     {
-        //
+        // 1. Request Handling & Validation
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric',
+        ]);
+
+        // 2. Dependency execution
+        $metrics->track('product_created');
+
+        // 3. JSON Response (API style)
+        return response()->json([
+            'message' => 'Product created successfully!',
+            'data' => $validated
+        ], 201);
     }
 
     /**
@@ -50,9 +65,14 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Product $product)
+
+    // Method Spoofing Update Action
+    public function update(Request $request, $id)
     {
-        //
+        return response()->json([
+            'message' => "Product {$id} updated via PUT request!",
+            'updated_data' => $request->all()
+        ]);
     }
 
     /**
