@@ -4,10 +4,15 @@ use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\LogRequestLifecycle;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\CheckApiKey;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/secure-data', function () {
+    return response()->json(['data' => 'Sensitive million-user analytics']);
+})->middleware(CheckApiKey::class);
 
 Route::get('/users', [UserController::class, 'index'])->middleware(LogRequestLifecycle::class);
 
